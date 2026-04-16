@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cocktailkursus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f0f;
+      --bg-card: #1a1a1a;
+      --bg-card-hover: #1e1e1e;
+      --bg-section: #141414;
+      --border: #2a2a2a;
+      --border-light: #333;
+      --text: #f0ebe3;
+      --text-secondary: #a09888;
+      --text-muted: #6b6156;
+      --accent: #d4a054;
+      --accent-dim: #b8893e;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15, 15, 15, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.25rem;
+      text-align: center;
+    }
+
+    .site-header h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    .site-header p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-section);
+    }
+
+    .filter-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 500;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border-light);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .filter-btn:hover { border-color: var(--accent-dim); color: var(--text); }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f0f0f;
+    }
+
+    /* Main */
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    .card-top {
+      padding: 1.25rem 1.25rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .badge {
+      font-size: 0.65rem;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .badge:active { transform: scale(0.95); }
+
+    .badge-amber  { background: rgba(212,160,84,0.15); color: #d4a054; border-color: rgba(212,160,84,0.3); }
+    .badge-teal   { background: rgba(80,200,160,0.12); color: #50c8a0; border-color: rgba(80,200,160,0.25); }
+    .badge-coral  { background: rgba(220,100,70,0.15); color: #dc6646; border-color: rgba(220,100,70,0.3); }
+    .badge-purple { background: rgba(140,130,220,0.15); color: #8c82dc; border-color: rgba(140,130,220,0.3); }
+
+    /* Ingredients & Method — always visible */
+    .card-recipe {
+      padding: 0 1.25rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 480px) {
+      .card-recipe { grid-template-columns: 1fr; }
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    /* Serving calculator */
+    .serving-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .serving-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .serving-controls {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .serving-btn {
+      font-family: 'Inter', sans-serif;
+      width: 32px;
+      height: 28px;
+      background: var(--bg-section);
+      border: none;
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .serving-btn:hover { background: var(--border); }
+    .serving-btn:active { background: var(--accent-dim); }
+
+    .serving-count {
+      width: 32px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      border-left: 1px solid var(--border-light);
+      border-right: 1px solid var(--border-light);
+    }
+
+    .ingredients {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .ingredients li {
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .ingredients li:last-child { border-bottom: none; }
+
+    .ing-name { color: var(--text); }
+    .ing-amount { color: var(--text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    .method {
+      font-size: 0.82rem;
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .pro-tip {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    /* Expandable sections */
+    .expand-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 10px;
+      background: var(--bg-section);
+      border: none;
+      border-top: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .expand-toggle:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+
+    .expand-toggle svg {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.3s;
+    }
+
+    .expand-toggle.open svg { transform: rotate(180deg); }
+
+    .card-details {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease;
+    }
+
+    .card-details-inner {
+      padding: 1rem 1.25rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .detail-block {}
+
+    .detail-text {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .detail-text.fun-fact {
+      font-style: italic;
+      color: var(--text-muted);
+    }
+
+    /* Footer on card */
+    .card-footer {
+      padding: 10px 1.25rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    /* Scroll nav dots */
+    .nav-dots {
+      position: fixed;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 50;
+    }
+
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-light);
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      padding: 0;
+    }
+
+    .nav-dot.active { background: var(--accent); transform: scale(1.3); }
+    .nav-dot:hover { background: var(--accent-dim); }
+
+    @media (max-width: 480px) {
+      .nav-dots { right: 6px; gap: 8px; }
+      .nav-dot { width: 6px; height: 6px; }
+    }
+
+    /* Empty state when filter matches nothing */
+    .no-results {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .no-results.visible { display: block; }
+
+    /* Download button */
+    .download-btn {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      background: var(--accent);
+      color: #0f0f0f;
+      border: none;
+      border-radius: 50px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(212,160,84,0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .download-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(212,160,84,0.4); }
+    .download-btn:active { transform: scale(0.97); }
+    .download-btn svg { width: 16px; height: 16px; }
+
+    /* Print / PDF styles */
+    @media print {
+      *, *::before, *::after { color-adjust: exact; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+      html, body {
+        background: #fff !important;
+        color: #1a1a1a !important;
+        font-size: 11px;
+      }
+
+      .site-header {
+        position: static;
+        background: #fff !important;
+        backdrop-filter: none;
+        border-bottom: 2px solid #d4a054;
+        padding: 1rem 0;
+      }
+
+      .site-header h1 { color: #1a1a1a !important; font-size: 24px; }
+      .site-header p { color: #666 !important; }
+
+      .filter-bar, .nav-dots, .download-btn, .serving-row, .expand-toggle { display: none !important; }
+
+      main {
+        max-width: 100%;
+        padding: 0;
+        gap: 0;
+      }
+
+      .card {
+        background: #fff !important;
+        border: 1px solid #ddd !important;
+        border-radius: 0 !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+        margin-bottom: 1rem;
+      }
+
+      .card.hidden { display: block !important; }
+
+      .card-top { padding: 0.75rem 1rem 0.5rem; }
+      .card-title { color: #1a1a1a !important; font-size: 15px; }
+
+      .badge {
+        font-size: 8px;
+        padding: 2px 7px;
+      }
+
+      .badge-amber  { background: #fef3e0 !important; color: #8a5e1a !important; border-color: #d4a054 !important; }
+      .badge-teal   { background: #e6f7f0 !important; color: #1a7a5a !important; border-color: #50c8a0 !important; }
+      .badge-coral  { background: #fde8e2 !important; color: #9a3a1a !important; border-color: #dc6646 !important; }
+      .badge-purple { background: #eeecfe !important; color: #3c3489 !important; border-color: #8c82dc !important; }
+
+      .card-recipe { padding: 0 1rem 0.5rem; gap: 1rem; }
+
+      .ingredients li {
+        border-bottom-color: #eee !important;
+        color: #1a1a1a !important;
+        font-size: 11px;
+      }
+
+      .ing-name { color: #1a1a1a !important; }
+      .ing-amount { color: #555 !important; }
+
+      .section-label { color: #888 !important; font-size: 9px; }
+      .method { color: #1a1a1a !important; font-size: 11px; }
+      .pro-tip { color: #666 !important; font-size: 10px; }
+
+      /* Show all expandable sections */
+      .card-details {
+        max-height: none !important;
+        overflow: visible !important;
+      }
+
+      .card-details-inner {
+        padding: 0.5rem 1rem 0.75rem;
+        border-top: 1px solid #eee !important;
+      }
+
+      .detail-text { color: #333 !important; font-size: 11px; }
+      .detail-text.fun-fact { color: #666 !important; font-size: 10px; }
+
+      .divider { display: none; }
+
+      .card-footer {
+        border-top: 1px solid #eee !important;
+        color: #888 !important;
+        font-size: 10px;
+        padding: 6px 1rem;
+      }
+
+      .no-results { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <h1>Cocktailkursus</h1>
+  <p>Opskriftsark &middot; mængder pr. person</p>
+</header>
+
+<div class="filter-bar">
+  <button class="filter-btn active" data-filter="all">Alle</button>
+  <button class="filter-btn" data-filter="tropisk">Tropisk</button>
+  <button class="filter-btn" data-filter="frisk">Frisk</button>
+  <button class="filter-btn" data-filter="sød">Sød</button>
+  <button class="filter-btn" data-filter="krydret">Krydret</button>
+  <button class="filter-btn" data-filter="kompleks">Kompleks</button>
+  <button class="filter-btn" data-filter="kaffe">Kaffe</button>
+</div>
+
+<nav class="nav-dots" id="navDots"></nav>
+
+<main id="cocktailList">
+
+  <!-- PIÑA COLADA -->
+  <article class="card" data-tags="tropisk,cremet,sød" id="cocktail-0">
+    <div class="card-top">
+      <div class="card-title">Piña Colada</div>
+      <div class="badges">
+        <span class="badge badge-teal" data-tag="tropisk">Tropisk</span>
+        <span class="badge badge-teal" data-tag="cremet">Cremet</span>
+        <span class="badge badge-amber" data-tag="sød">Sød</span>
+      </div>
+    </div>
+    <div class="card-recipe">
+      <div>
+        <div class="section-label">Ingredienser</div>
+        <div class="serving-row">
+          <span class="serving-label">Antal:</span>
+          <div class="serving-controls">
+            <button class="serving-btn minus">&minus;</button>
+            <div class="serving-count">1</div>
+            <button class="serving-btn plus">+</button>
+          </div>
+        </div>
+        <ul class="ingredients">
+          <li><span class="ing-name">Lys rom</span><span class="ing-amount" data-base="5" data-unit="cl">5 cl</span></li>
+          <li><span class="ing-name">Ananassaft</span><span class="ing-amount" data-base="5" data-unit="cl">5 cl</span></li>
+          <li><span class="ing-name">Kokosmælk</span><span class="ing-amount" data-base="3" data-unit="cl">3 cl</span></li>
+          <li><span class="ing-name">Sukkersirup</span><span class="ing-amount" data-base="1" data-unit="cl">1 cl</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Fremgangsmåde</div>
+        <div class="method">Blend eller shake alle ingredienser med is. Server i et højt glas med ananasskive og maraschino-kirsebær som pynt.</div>
+      </div>
+    </div>
+    <button class="expand-toggle" aria-expanded="false">
+      Historien &amp; smagsnoter
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="card-details">
+      <div class="card-details-inner">
+        <div class="detail-block">
+          <div class="section-label">Historien</div>
+          <div class="detail-text">Opfundet i Puerto Rico i 1950'erne. Bartenderen Ramón "Monchito" Marrero ved Caribe Hilton i San Juan fik æren. Cocktailen er siden blevet Puerto Ricos nationaldrink og et globalt symbol på strandliv og afslapning.</div>
+        </div>
+        <div class="detail-block">
+          <div class="section-label">Smagsnoter</div>
+          <div class="detail-text">Blød og cremet med tropisk sødme fra ananas og kokos. Rommen giver en let varme i baggrunden. Frugtig og let, næsten som en flydende dessert.</div>
+        </div>
+        <div class="detail-block">
+          <div class="section-label">Sjov fact</div>
+          <div class="detail-text fun-fact">Der er faktisk en sang om den. "If you like Piña Coladas..." er fra 1979 af Rupert Holmes, og handler om et par der ved et tilfælde snyder hinanden med hinanden via en avisannonce.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">Bedst til: Sommerfester, varm dag, solseng på stranden</div>
+  </article>
+
+  <!-- CAIPIRINHA -->
+  <article class="card" data-tags="frisk,citrus,sød" id="cocktail-1">
+    <div class="card-top">
+      <div class="card-title">Caipirinha</div>
+      <div class="badges">
+        <span class="badge badge-teal" data-tag="frisk">Frisk</span>
+        <span class="badge badge-teal" data-tag="citrus">Citrusrig</span>
+        <span class="badge badge-amber" data-tag="sød">Let sød</span>
+      </div>
+    </div>
+    <div class="card-recipe">
+      <div>
+        <div class="section-label">Ingredienser</div>
+        <div class="serving-row">
+          <span class="serving-label">Antal:</span>
+          <div class="serving-controls">
+            <button class="serving-btn minus">&minus;</button>
+            <div class="serving-count">1</div>
+            <button class="serving-btn plus">+</button>
+          </div>
+        </div>
+        <ul class="ingredients">
+          <li><span class="ing-name">Cachaça</span><span class="ing-amount" data-base="5" data-unit="cl">5 cl</span></li>
+          <li><span class="ing-name">Limesaft</span><span class="ing-amount" data-base="1" data-unit="cl">1 cl</span></li>
+          <li><span class="ing-name">Sukkersirup</span><span class="ing-amount" data-base="1" data-unit="cl">1 cl</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Fremgangsmåde</div>
+        <div class="method">Tilsæt alle ingredienser i en shaker med is. Shake godt og si over i et rocks glass med frisk is. Pynt med en limeskive.</div>
+      </div>
+    </div>
+    <button class="expand-toggle" aria-expanded="false">
+      Historien &amp; smagsnoter
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="card-details">
+      <div class="card-details-inner">
+        <div class="detail-block">
+          <div class="section-label">Historien</div>
+          <div class="detail-text">Brasiliens nationalcocktail med rødder tilbage til tidligt 1900-tal. Oprindeligt brugt som folkemedicinsk kur mod influenza, en blanding af cachaça, lime, hvidløg og honning. Det medicinske kom væk; resten er fortsat.</div>
+        </div>
+        <div class="detail-block">
+          <div class="section-label">Smagsnoter</div>
+          <div class="detail-text">Skarp og frisk med en klar syrlighed fra lime. Cachaçaen, destilleret af frisk sukkerrørssaft, giver en mere grøn, urtet karakter end rom. Tør med en lille sødme fra siruppen.</div>
+        </div>
+        <div class="detail-block">
+          <div class="section-label">Sjov fact</div>
+          <div class="detail-text fun-fact">Cachaça og rom ligner hinanden, men er lovmæssigt to forskellige produkter i Brasilien. Cachaça skal komme fra frisk sukkerrørssaft, ikke melasse. Brasilianerne er meget seriøse omkring den forskel.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">Bedst til: Sommer, tapas, strandbaren efter en lang dag i solen</div>
+  </article>
+
+  <!-- AMARETTO SOUR -->
+  <article class="card" data-tags="nøddeagtig,balanceret,kompleks" id="cocktail-2">
+    <div class="card-top">
+      <div class="card-title">Amaretto Sour</div>
+      <div class="badges">
+        <span class="badge badge-amber" data-tag="nøddeagtig">Nøddeagtig</span>
+        <span class="badge badge-amber" data-tag="balanceret">Balanceret</span>
+        <span class="badge badge-coral" data-tag="kompleks">Let kompleks</span>
+      </div>
+    </div>
+    <div class="card-recipe">
+      <div>
+        <div class="section-label">Ingredienser</div>
+        <div class="serving-row">
+          <span class="serving-label">Antal:</span>
+          <div class="serving-controls">
+            <button class="serving-btn minus">&minus;</button>
+            <div class="serving-count">1</div>
+            <button class="serving-btn plus">+</button>
+          </div>
+        </div>
+        <ul class="ingredients">
+          <li><span class="ing-name">Amaretto</span><span class="ing-amount" data-base="4" data-unit="cl">4 cl</span></li>
+          <li><span class="ing-name">Whiskey</span><span class="ing-amount" data-base="2" data-unit="cl">2 cl</span></li>
+          <li><span class="ing-name">Citronsaft</span><span class="ing-amount" data-base="3" data-unit="cl">3 cl</span></li>
+          <li><span class="ing-name">Sukkersirup</span><span class="ing-amount" data-base="1" data-unit="cl">1 cl</span></li>
+          <li><span class="ing-name">Æggehvide</span><span class="ing-amount" data-base="2" data-unit="cl">2 cl</span></li>
+          <li><span class="ing-name">Angostura bitter</span><span class="ing-amount" data-base="4" data-unit="dråber">4 dråber</span></li>
+          <li><span class="ing-name">Cocktailkirsebær</span><span class="ing-amount" data-base="0" data-unit="pynt">pynt</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Fremgangsmåde</div>
+        <div class="method">Dry shake alle ingredienser uden is i 10 sek. Tilsæt is og shake igen. Dobbeltsi i et rocks glass med stor isklump. Dryp angostura på skummet som pynt.</div>
+      </div>
+    </div>
+    <button class="expand-toggle" aria-expanded="false">
+      Historien &amp; smagsnoter
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="card-details">
+      <div class="card-details-inner">
+        <div class="detail-block">
+          <div class="section-label">Historien</div>
+          <div class="detail-text">Den klassiske amaretto sour opstod i 1970'erne som en sødere, mere tilgængelig cocktail. Den moderne version med whiskey og æggehvide er populariseret af bartender Jeffrey Morgenthaler, der i 2012 satte ny standard for opskriften.</div>
+        </div>
+        <div class="detail-block">
+          <div class="section-label">Smagsnoter</div>
+          <div class="detail-text">Rig og nuttet fra amarettoen med en blød silkeagtig tekstur fra æggehviden. Whiskeyen giver rygrad og lette røgnoter. Balancen mellem sød og syrlig gør den til en af de mest afrundede cocktails på listen.</div>
+        </div>
+        <div class="detail-block">
+          <div class="section-label">Sjov fact</div>
+          <div class="detail-text fun-fact">Æggehviden bidrager næsten intet til smagen. Den handler udelukkende om tekstur. Skummet øverst er ikke bare pynt; det er en teknik kaldet "dry shake" (uden is først), som giver et tættere og mere stabilt skum.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">Bedst til: Aperitif, eftermiddagsdrink, dem der elsker lidt kompleksitet</div>
+  </article>
+
+  <!-- SPICY MARGARITA -->
+  <article class="card" data-tags="krydret,frisk,intens" id="cocktail-3">
+    <div class="card-top">
+      <div class="card-title">Spicy Margarita</div>
+      <div class="badges">
+        <span class="badge badge-coral" data-tag="krydret">Krydret</span>
+        <span class="badge badge-teal" data-tag="frisk">Frisk</span>
+        <span class="badge badge-coral" data-tag="intens">Intens</span>
+      </div>
+    </div>
+    <div class="card-recipe">
+      <div>
+        <div class="section-label">Ingredienser</div>
+        <div class="serving-row">
+          <span class="serving-label">Antal:</span>
+          <div class="serving-controls">
+            <button class="serving-btn minus">&minus;</button>
+            <div class="serving-count">1</div>
+            <button class="serving-btn plus">+</button>
+          </div>
+        </div>
+        <ul class="ingredients">
+          <li><span class="ing-name">Tequila</span><span class="ing-amount" data-base="4" data-unit="cl">4 cl</span></li>
+          <li><span class="ing-name">Cointreau</span><span class="ing-amount" data-base="2" data-unit="cl">2 cl</span></li>
+          <li><span class="ing-name">Limesaft</span><span class="ing-amount" data-base="1.5" data-unit="cl">1,5 cl</span></li>
+          <li><span class="ing-name">Sukkersirup</span><span class="ing-amount" data-base="1.5" data-unit="cl">1,5 cl</span></li>
+          <li><span class="ing-name">Jalapeño</span><span class="ing-amount" data-base="0" data-unit="efter smag">efter smag</span></li>
+          <li><span class="ing-name">Chilisalt</span><span class="ing-amount" data-base="0" data-unit="til kanten">til kanten</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Fremgangsmåde</div>
+        <div class="method">Muddle jalapeño i shakerens bund. Tilsæt øvrige ingredienser og is. Shake kraftigt og dobbeltsi. Server i et chilisaltet glas med isbiter og limeskive.</div>
+      </div>
+    </div>
+    <button class="expand-toggle" aria-expanded="false">
+      Historien &amp; smagsnoter
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="card-details">
+      <div class="card-details-inner">
+        <div class="detail-block">
+          <div class="section-label">Historien</div>
+          <div class="detail-text">Margaritaen opstod sandsynligvis i Mexico i 1930-40'erne, og der er mange stridende historier om opfinderen. Den spicy udgave er en nyere fortolkning, populariseret i 2000'erne, da bartendere begyndte at eksperimentere med jalapeño-infusioner.</div>
+        </div>
+        <div class="detail-block">
+          <div class="section-label">Smagsnoter</div>
+          <div class="detail-text">Klassisk margarita i bund, frisk lime, let sødme, tequilaens jordede agave-karakter, men med en byggende varme fra jalapeñoen. Chilisaltkanten intensiverer både det krydrede og det syrlige fra første slurk.</div>
+        </div>
+        <div class="detail-block">
+          <div class="section-label">Sjov fact</div>
+          <div class="detail-text fun-fact">Mængden af jalapeño bestemmer alt. Én skive giver et hint. Fem skiver med kerner giver en drink der bekæmper forkølelse. Start forsigtigt, capsaicin opløses i alkohol, og det er svært at tone ned igen.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">Bedst til: Mad, taco-aften, dem der kan lide kant på en drink</div>
+  </article>
+
+  <!-- ESPRESSO MARTINI, SEXY COUSIN -->
+  <article class="card" data-tags="kaffe,vanille,kompleks" id="cocktail-4">
+    <div class="card-top">
+      <div class="card-title">Espresso Martini, Sexy Cousin</div>
+      <div class="badges">
+        <span class="badge badge-purple" data-tag="kaffe">Kaffebitter</span>
+        <span class="badge badge-amber" data-tag="vanille">Vanille</span>
+        <span class="badge badge-purple" data-tag="kompleks">Afsluttende</span>
+      </div>
+    </div>
+    <div class="card-recipe">
+      <div>
+        <div class="section-label">Ingredienser</div>
+        <div class="serving-row">
+          <span class="serving-label">Antal:</span>
+          <div class="serving-controls">
+            <button class="serving-btn minus">&minus;</button>
+            <div class="serving-count">1</div>
+            <button class="serving-btn plus">+</button>
+          </div>
+        </div>
+        <ul class="ingredients">
+          <li><span class="ing-name">Vodka</span><span class="ing-amount" data-base="2" data-unit="cl">2 cl</span></li>
+          <li><span class="ing-name">Licor 43</span><span class="ing-amount" data-base="2" data-unit="cl">2 cl</span></li>
+          <li><span class="ing-name">Espresso (kold)</span><span class="ing-amount" data-base="2" data-unit="cl">2 cl</span></li>
+        </ul>
+      </div>
+      <div>
+        <div class="section-label">Fremgangsmåde</div>
+        <div class="method">Brug kold espresso, varm kaffe smelter isen og fortynder drinken. Shake hårdt med masser af is i mindst 15 sek. for at opbygge skummet. Si i et afkølet martini- eller coupeglas. Pynt med tre kaffebønner.</div>
+        <div class="pro-tip"><strong>Pro tip:</strong> Jo koldere espresso og jo hårdere shake, desto bedre skum. Lav kaffen i god tid og køl den ned i køleskabet.</div>
+      </div>
+    </div>
+    <button class="expand-toggle" aria-expanded="false">
+      Historien &amp; smagsnoter
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <div class="card-details">
+      <div class="card-details-inner">
+        <div class="detail-block">
+          <div class="section-label">Historien</div>
+          <div class="detail-text">Den originale espresso martini er skabt af den britiske bartender Dick Bradsell i 1980'erne, angiveligt på forespørgsel fra en model der ville have noget der kunne "wake her up and then fuck me up". Denne variant bytter Kahlúa ud med Licor 43, en spansk likør med vanilje- og citrusnoter, som giver en blødere og mere aromatisk profil.</div>
+        </div>
+        <div class="detail-block">
+          <div class="section-label">Smagsnoter</div>
+          <div class="detail-text">Intenst kaffearoma med en cremet, næsten dessert-agtig sødme fra Licor 43. Vanilje og lette krydderier fra likeuren balancerer bitterheden fra kaffen. Vodkaen holder det skarpt og rent. Serveres med tre kaffebønner på toppen, traditionelt et symbol på sundhed, lykke og rigdom.</div>
+        </div>
+        <div class="detail-block">
+          <div class="section-label">Sjov fact</div>
+          <div class="detail-text fun-fact">Licor 43 indeholder angiveligt 43 ingredienser, deraf navnet. Ingen uden for virksomheden kender den præcise opskrift. Den har en naturlig tendens til at give drinks en smukt tyk og skummende overflade.</div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">Bedst til: Afslutning på aftenen, dem der ikke vil sove, dessert-alternativ</div>
+  </article>
+
+  <div class="no-results" id="noResults">Ingen cocktails matcher filteret.</div>
+</main>
+
+<button class="download-btn" onclick="window.print()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+  Download PDF
+</button>
+
+<script>
+  // --- Expand/collapse ---
+  document.querySelectorAll('.expand-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const details = btn.nextElementSibling;
+      const isOpen = btn.classList.toggle('open');
+      btn.setAttribute('aria-expanded', isOpen);
+      if (isOpen) {
+        details.style.maxHeight = details.scrollHeight + 'px';
+      } else {
+        details.style.maxHeight = '0';
+      }
+    });
+  });
+
+  // --- Serving calculator ---
+  document.querySelectorAll('.serving-controls').forEach(control => {
+    const minus = control.querySelector('.minus');
+    const plus = control.querySelector('.plus');
+    const countEl = control.querySelector('.serving-count');
+    const card = control.closest('.card');
+    const amounts = card.querySelectorAll('.ing-amount[data-base]');
+
+    function update(count) {
+      countEl.textContent = count;
+      amounts.forEach(el => {
+        const base = parseFloat(el.dataset.base);
+        const unit = el.dataset.unit;
+        if (base === 0) return; // non-numeric amounts like "pynt"
+        const val = base * count;
+        // Format: use comma for decimal separator (Danish style)
+        const formatted = val % 1 === 0 ? val.toString() : val.toFixed(1).replace('.', ',');
+        el.textContent = formatted + ' ' + unit;
+      });
+    }
+
+    minus.addEventListener('click', () => {
+      let count = parseInt(countEl.textContent);
+      if (count > 1) update(count - 1);
+    });
+
+    plus.addEventListener('click', () => {
+      let count = parseInt(countEl.textContent);
+      if (count < 20) update(count + 1);
+    });
+  });
+
+  // --- Filter ---
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.card');
+  const noResults = document.getElementById('noResults');
+
+  // Map filter button values to matching tag substrings
+  const filterMap = {
+    'all': null,
+    'tropisk': 'tropisk',
+    'frisk': 'frisk',
+    'sød': 'sød',
+    'krydret': 'krydret',
+    'kompleks': 'kompleks',
+    'kaffe': 'kaffe'
+  };
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const filter = btn.dataset.filter;
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const tags = card.dataset.tags;
+        if (filter === 'all' || tags.includes(filterMap[filter])) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      noResults.classList.toggle('visible', visibleCount === 0);
+      buildNavDots();
+    });
+  });
+
+  // Also allow clicking badges to filter
+  document.querySelectorAll('.badge[data-tag]').forEach(badge => {
+    badge.addEventListener('click', () => {
+      const tag = badge.dataset.tag;
+      // Find matching filter button, or fall back to 'all'
+      let matched = null;
+      filterBtns.forEach(btn => {
+        if (filterMap[btn.dataset.filter] === tag) matched = btn;
+      });
+      if (matched) matched.click();
+    });
+  });
+
+  // --- Navigation dots ---
+  const navDotsContainer = document.getElementById('navDots');
+
+  function buildNavDots() {
+    navDotsContainer.innerHTML = '';
+    const visible = document.querySelectorAll('.card:not(.hidden)');
+    visible.forEach((card, i) => {
+      const dot = document.createElement('button');
+      dot.className = 'nav-dot';
+      dot.setAttribute('aria-label', card.querySelector('.card-title').textContent);
+      dot.addEventListener('click', () => {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+      navDotsContainer.appendChild(dot);
+    });
+    updateActiveDot();
+  }
+
+  function updateActiveDot() {
+    const visible = document.querySelectorAll('.card:not(.hidden)');
+    const dots = navDotsContainer.querySelectorAll('.nav-dot');
+    if (!dots.length) return;
+
+    let closest = 0;
+    let closestDist = Infinity;
+    visible.forEach((card, i) => {
+      const rect = card.getBoundingClientRect();
+      const dist = Math.abs(rect.top - 100);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closest = i;
+      }
+    });
+
+    dots.forEach((d, i) => d.classList.toggle('active', i === closest));
+  }
+
+  window.addEventListener('scroll', updateActiveDot, { passive: true });
+  buildNavDots();
+</script>
+
+</body>
+</html>
