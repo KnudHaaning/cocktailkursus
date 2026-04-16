@@ -479,7 +479,7 @@
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      width: 72px;
+      width: 95px;
       flex-shrink: 0;
     }
 
@@ -787,8 +787,14 @@
         </div>
       </div>
       <div class="rating-row">
-        <span class="rating-label">Simpelhed</span>
+        <span class="rating-label">Sværhedsgrad</span>
         <div class="stars" data-type="simplicity">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="rating-label">Udseende</span>
+        <div class="stars" data-type="appearance">
           <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
         </div>
       </div>
@@ -859,8 +865,14 @@
         </div>
       </div>
       <div class="rating-row">
-        <span class="rating-label">Simpelhed</span>
+        <span class="rating-label">Sværhedsgrad</span>
         <div class="stars" data-type="simplicity">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="rating-label">Udseende</span>
+        <div class="stars" data-type="appearance">
           <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
         </div>
       </div>
@@ -935,8 +947,14 @@
         </div>
       </div>
       <div class="rating-row">
-        <span class="rating-label">Simpelhed</span>
+        <span class="rating-label">Sværhedsgrad</span>
         <div class="stars" data-type="simplicity">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="rating-label">Udseende</span>
+        <div class="stars" data-type="appearance">
           <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
         </div>
       </div>
@@ -1010,8 +1028,14 @@
         </div>
       </div>
       <div class="rating-row">
-        <span class="rating-label">Simpelhed</span>
+        <span class="rating-label">Sværhedsgrad</span>
         <div class="stars" data-type="simplicity">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="rating-label">Udseende</span>
+        <div class="stars" data-type="appearance">
           <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
         </div>
       </div>
@@ -1022,10 +1046,10 @@
     <div class="card-footer">Bedst til: Mad, taco-aften, dem der kan lide kant på en drink</div>
   </article>
 
-  <!-- ESPRESSO MARTINI, SEXY COUSIN -->
+  <!-- ESPRESSO MARTINI'S SEXY COUSIN -->
   <article class="card" data-tags="kaffe,vanille,kompleks" id="cocktail-4">
     <div class="card-top">
-      <div class="card-title">Espresso Martini, Sexy Cousin</div>
+      <div class="card-title">Espresso Martini's Sexy Cousin</div>
       <div class="badges">
         <span class="badge badge-purple" data-tag="kaffe">Kaffebitter</span>
         <span class="badge badge-amber" data-tag="vanille">Vanille</span>
@@ -1083,8 +1107,14 @@
         </div>
       </div>
       <div class="rating-row">
-        <span class="rating-label">Simpelhed</span>
+        <span class="rating-label">Sværhedsgrad</span>
         <div class="stars" data-type="simplicity">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="rating-label">Udseende</span>
+        <div class="stars" data-type="appearance">
           <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
         </div>
       </div>
@@ -1154,7 +1184,7 @@
   // --- Star selection ---
   document.querySelectorAll('.rating-section').forEach(section => {
     const submitBtn = section.querySelector('.rating-submit');
-    const selections = { taste: 0, simplicity: 0 };
+    const selections = { taste: 0, simplicity: 0, appearance: 0 };
 
     section.querySelectorAll('.stars').forEach(starsRow => {
       const type = starsRow.dataset.type;
@@ -1165,7 +1195,7 @@
           starsRow.querySelectorAll('.star').forEach(s => {
             s.classList.toggle('selected', parseInt(s.dataset.val) <= val);
           });
-          submitBtn.disabled = !(selections.taste && selections.simplicity);
+          submitBtn.disabled = !(selections.taste && selections.simplicity && selections.appearance);
         });
       });
     });
@@ -1181,7 +1211,8 @@
         participant_name: currentUser,
         cocktail_name: cocktail,
         taste: selections.taste,
-        simplicity: selections.simplicity
+        simplicity: selections.simplicity,
+        appearance: selections.appearance
       }, { onConflict: 'participant_name,cocktail_name' });
 
       if (error) {
@@ -1202,7 +1233,7 @@
   async function loadUserRatings() {
     if (!currentUser) return;
     const { data } = await sb.from('ratings')
-      .select('cocktail_name, taste, simplicity')
+      .select('cocktail_name, taste, simplicity, appearance')
       .eq('participant_name', currentUser);
 
     if (!data) return;
@@ -1212,6 +1243,7 @@
 
       const tasteStars = section.querySelector('[data-type="taste"]');
       const simpStars = section.querySelector('[data-type="simplicity"]');
+      const appStars = section.querySelector('[data-type="appearance"]');
       const submitBtn = section.querySelector('.rating-submit');
 
       if (tasteStars) {
@@ -1224,9 +1256,12 @@
           s.classList.toggle('selected', parseInt(s.dataset.val) <= r.simplicity);
         });
       }
+      if (appStars && r.appearance) {
+        appStars.querySelectorAll('.star').forEach(s => {
+          s.classList.toggle('selected', parseInt(s.dataset.val) <= r.appearance);
+        });
+      }
 
-      // Update internal state for re-submission
-      const starsRows = section.querySelectorAll('.stars');
       submitBtn.textContent = 'Opdater';
       submitBtn.disabled = false;
 
@@ -1237,13 +1272,18 @@
       simpStars.querySelectorAll('.star').forEach(s => {
         if (parseInt(s.dataset.val) === r.simplicity) s.click();
       });
+      if (appStars && r.appearance) {
+        appStars.querySelectorAll('.star').forEach(s => {
+          if (parseInt(s.dataset.val) === r.appearance) s.click();
+        });
+      }
     });
   }
 
   // --- Load averages ---
   async function loadAverages(cocktailName) {
     const { data } = await sb.from('ratings')
-      .select('taste, simplicity')
+      .select('taste, simplicity, appearance')
       .eq('cocktail_name', cocktailName);
 
     const avgEl = document.querySelector(`[data-cocktail-avg="${cocktailName}"]`);
@@ -1255,10 +1295,13 @@
     const count = data.length;
     const avgTaste = (data.reduce((sum, r) => sum + r.taste, 0) / count).toFixed(1);
     const avgSimp = (data.reduce((sum, r) => sum + r.simplicity, 0) / count).toFixed(1);
+    const appRatings = data.filter(r => r.appearance);
+    const avgApp = appRatings.length ? (appRatings.reduce((sum, r) => sum + r.appearance, 0) / appRatings.length).toFixed(1) : null;
 
     avgEl.innerHTML = `
       <div class="avg-item">Smag: <span class="avg-value">${avgTaste}</span></div>
-      <div class="avg-item">Simpelhed: <span class="avg-value">${avgSimp}</span></div>
+      <div class="avg-item">Sværhedsgrad: <span class="avg-value">${avgSimp}</span></div>
+      ${avgApp ? `<div class="avg-item">Udseende: <span class="avg-value">${avgApp}</span></div>` : ''}
       <div class="avg-count">(${count} bedømmelse${count === 1 ? '' : 'r'})</div>
     `;
   }
