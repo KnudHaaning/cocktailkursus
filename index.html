@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -371,6 +372,204 @@
 
     .no-results.visible { display: block; }
 
+    /* Name modal */
+    .name-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .name-overlay.hidden { display: none; }
+
+    .name-modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .name-modal h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.3rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .name-modal p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 10px 14px;
+      background: var(--bg-section);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .name-input:focus { border-color: var(--accent); }
+
+    .name-submit {
+      margin-top: 1rem;
+      width: 100%;
+      padding: 10px;
+      background: var(--accent);
+      color: #0f0f0f;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .name-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+    .name-submit:not(:disabled):hover { opacity: 0.9; }
+
+    /* User badge in header */
+    .user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .user-badge:hover { color: var(--text); }
+    .user-badge svg { width: 12px; height: 12px; }
+
+    /* Rating section */
+    .rating-section {
+      padding: 1rem 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rating-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      width: 72px;
+      flex-shrink: 0;
+    }
+
+    .stars {
+      display: flex;
+      gap: 4px;
+    }
+
+    .star {
+      width: 28px;
+      height: 28px;
+      background: none;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .star:hover { border-color: var(--accent-dim); color: var(--accent); }
+    .star.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f0f0f;
+      font-weight: 600;
+    }
+
+    .rating-submit {
+      align-self: flex-start;
+      margin-top: 4px;
+      padding: 8px 20px;
+      background: var(--accent);
+      color: #0f0f0f;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.15s;
+    }
+
+    .rating-submit:hover { opacity: 0.9; }
+    .rating-submit:active { transform: scale(0.97); }
+    .rating-submit:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .rating-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      min-height: 1.2em;
+    }
+
+    .rating-status.success { color: #50c8a0; }
+    .rating-status.error { color: #dc6646; }
+
+    /* Averages */
+    .averages {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      padding: 10px 1.25rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg-section);
+    }
+
+    .avg-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .avg-value {
+      font-weight: 600;
+      color: var(--accent);
+      font-size: 0.85rem;
+    }
+
+    .avg-count {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
     /* Download button */
     .download-btn {
       position: fixed;
@@ -418,7 +617,7 @@
       .site-header h1 { color: #1a1a1a !important; font-size: 24px; }
       .site-header p { color: #666 !important; }
 
-      .filter-bar, .nav-dots, .download-btn, .serving-row, .expand-toggle { display: none !important; }
+      .filter-bar, .nav-dots, .download-btn, .serving-row, .expand-toggle, .rating-section, .name-overlay, .user-badge { display: none !important; }
 
       main {
         max-width: 100%;
@@ -494,9 +693,23 @@
 </head>
 <body>
 
+<!-- Name modal -->
+<div class="name-overlay" id="nameOverlay">
+  <div class="name-modal">
+    <h2>Velkommen!</h2>
+    <p>Skriv dit navn for at bedømme cocktails</p>
+    <input class="name-input" id="nameInput" type="text" placeholder="Dit navn..." autocomplete="off" maxlength="40">
+    <button class="name-submit" id="nameSubmit" disabled>Kom i gang</button>
+  </div>
+</div>
+
 <header class="site-header">
   <h1>Cocktailkursus</h1>
   <p>Opskriftsark &middot; mængder pr. person</p>
+  <div class="user-badge hidden" id="userBadge" title="Skift navn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span id="userNameDisplay"></span>
+  </div>
 </header>
 
 <div class="filter-bar">
@@ -566,6 +779,23 @@
         </div>
       </div>
     </div>
+    <div class="rating-section" data-cocktail="Piña Colada">
+      <div class="rating-row">
+        <span class="rating-label">Smag</span>
+        <div class="stars" data-type="taste">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="rating-label">Simpelhed</span>
+        <div class="stars" data-type="simplicity">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <button class="rating-submit" disabled>Send bedømmelse</button>
+      <div class="rating-status"></div>
+    </div>
+    <div class="averages" data-cocktail-avg="Piña Colada"></div>
     <div class="card-footer">Bedst til: Sommerfester, varm dag, solseng på stranden</div>
   </article>
 
@@ -621,6 +851,23 @@
         </div>
       </div>
     </div>
+    <div class="rating-section" data-cocktail="Caipirinha">
+      <div class="rating-row">
+        <span class="rating-label">Smag</span>
+        <div class="stars" data-type="taste">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="rating-label">Simpelhed</span>
+        <div class="stars" data-type="simplicity">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <button class="rating-submit" disabled>Send bedømmelse</button>
+      <div class="rating-status"></div>
+    </div>
+    <div class="averages" data-cocktail-avg="Caipirinha"></div>
     <div class="card-footer">Bedst til: Sommer, tapas, strandbaren efter en lang dag i solen</div>
   </article>
 
@@ -680,6 +927,23 @@
         </div>
       </div>
     </div>
+    <div class="rating-section" data-cocktail="Amaretto Sour">
+      <div class="rating-row">
+        <span class="rating-label">Smag</span>
+        <div class="stars" data-type="taste">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="rating-label">Simpelhed</span>
+        <div class="stars" data-type="simplicity">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <button class="rating-submit" disabled>Send bedømmelse</button>
+      <div class="rating-status"></div>
+    </div>
+    <div class="averages" data-cocktail-avg="Amaretto Sour"></div>
     <div class="card-footer">Bedst til: Aperitif, eftermiddagsdrink, dem der elsker lidt kompleksitet</div>
   </article>
 
@@ -738,6 +1002,23 @@
         </div>
       </div>
     </div>
+    <div class="rating-section" data-cocktail="Spicy Margarita">
+      <div class="rating-row">
+        <span class="rating-label">Smag</span>
+        <div class="stars" data-type="taste">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="rating-label">Simpelhed</span>
+        <div class="stars" data-type="simplicity">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <button class="rating-submit" disabled>Send bedømmelse</button>
+      <div class="rating-status"></div>
+    </div>
+    <div class="averages" data-cocktail-avg="Spicy Margarita"></div>
     <div class="card-footer">Bedst til: Mad, taco-aften, dem der kan lide kant på en drink</div>
   </article>
 
@@ -794,6 +1075,23 @@
         </div>
       </div>
     </div>
+    <div class="rating-section" data-cocktail="Espresso Martini">
+      <div class="rating-row">
+        <span class="rating-label">Smag</span>
+        <div class="stars" data-type="taste">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <div class="rating-row">
+        <span class="rating-label">Simpelhed</span>
+        <div class="stars" data-type="simplicity">
+          <button class="star" data-val="1">1</button><button class="star" data-val="2">2</button><button class="star" data-val="3">3</button><button class="star" data-val="4">4</button><button class="star" data-val="5">5</button>
+        </div>
+      </div>
+      <button class="rating-submit" disabled>Send bedømmelse</button>
+      <div class="rating-status"></div>
+    </div>
+    <div class="averages" data-cocktail-avg="Espresso Martini"></div>
     <div class="card-footer">Bedst til: Afslutning på aftenen, dem der ikke vil sove, dessert-alternativ</div>
   </article>
 
@@ -806,6 +1104,174 @@
 </button>
 
 <script>
+  // --- Supabase init ---
+  const SUPABASE_URL = 'https://bdwxupltrkqvgxhppghl.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_ehvrm-XTuDPKV_DOV06UCg_GsqcJL2l';
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // --- Name management ---
+  const nameOverlay = document.getElementById('nameOverlay');
+  const nameInput = document.getElementById('nameInput');
+  const nameSubmit = document.getElementById('nameSubmit');
+  const userBadge = document.getElementById('userBadge');
+  const userNameDisplay = document.getElementById('userNameDisplay');
+  let currentUser = localStorage.getItem('cocktail_user') || '';
+
+  function setUser(name) {
+    currentUser = name.trim();
+    localStorage.setItem('cocktail_user', currentUser);
+    userNameDisplay.textContent = currentUser;
+    userBadge.classList.remove('hidden');
+    nameOverlay.classList.add('hidden');
+    loadUserRatings();
+    loadAllAverages();
+  }
+
+  if (currentUser) {
+    setUser(currentUser);
+  }
+
+  nameInput.addEventListener('input', () => {
+    nameSubmit.disabled = !nameInput.value.trim();
+  });
+
+  nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && nameInput.value.trim()) setUser(nameInput.value);
+  });
+
+  nameSubmit.addEventListener('click', () => {
+    if (nameInput.value.trim()) setUser(nameInput.value);
+  });
+
+  userBadge.addEventListener('click', () => {
+    nameInput.value = currentUser;
+    nameSubmit.disabled = false;
+    nameOverlay.classList.remove('hidden');
+    nameInput.focus();
+    nameInput.select();
+  });
+
+  // --- Star selection ---
+  document.querySelectorAll('.rating-section').forEach(section => {
+    const submitBtn = section.querySelector('.rating-submit');
+    const selections = { taste: 0, simplicity: 0 };
+
+    section.querySelectorAll('.stars').forEach(starsRow => {
+      const type = starsRow.dataset.type;
+      starsRow.querySelectorAll('.star').forEach(star => {
+        star.addEventListener('click', () => {
+          const val = parseInt(star.dataset.val);
+          selections[type] = val;
+          starsRow.querySelectorAll('.star').forEach(s => {
+            s.classList.toggle('selected', parseInt(s.dataset.val) <= val);
+          });
+          submitBtn.disabled = !(selections.taste && selections.simplicity);
+        });
+      });
+    });
+
+    submitBtn.addEventListener('click', async () => {
+      const cocktail = section.dataset.cocktail;
+      const status = section.querySelector('.rating-status');
+      submitBtn.disabled = true;
+      status.textContent = 'Sender...';
+      status.className = 'rating-status';
+
+      const { error } = await sb.from('ratings').upsert({
+        participant_name: currentUser,
+        cocktail_name: cocktail,
+        taste: selections.taste,
+        simplicity: selections.simplicity
+      }, { onConflict: 'participant_name,cocktail_name' });
+
+      if (error) {
+        status.textContent = 'Fejl: ' + error.message;
+        status.className = 'rating-status error';
+        submitBtn.disabled = false;
+      } else {
+        status.textContent = 'Bedømmelse gemt!';
+        status.className = 'rating-status success';
+        submitBtn.textContent = 'Opdater';
+        submitBtn.disabled = false;
+        loadAverages(cocktail);
+      }
+    });
+  });
+
+  // --- Load user's existing ratings ---
+  async function loadUserRatings() {
+    if (!currentUser) return;
+    const { data } = await sb.from('ratings')
+      .select('cocktail_name, taste, simplicity')
+      .eq('participant_name', currentUser);
+
+    if (!data) return;
+    data.forEach(r => {
+      const section = document.querySelector(`.rating-section[data-cocktail="${r.cocktail_name}"]`);
+      if (!section) return;
+
+      const tasteStars = section.querySelector('[data-type="taste"]');
+      const simpStars = section.querySelector('[data-type="simplicity"]');
+      const submitBtn = section.querySelector('.rating-submit');
+
+      if (tasteStars) {
+        tasteStars.querySelectorAll('.star').forEach(s => {
+          s.classList.toggle('selected', parseInt(s.dataset.val) <= r.taste);
+        });
+      }
+      if (simpStars) {
+        simpStars.querySelectorAll('.star').forEach(s => {
+          s.classList.toggle('selected', parseInt(s.dataset.val) <= r.simplicity);
+        });
+      }
+
+      // Update internal state for re-submission
+      const starsRows = section.querySelectorAll('.stars');
+      submitBtn.textContent = 'Opdater';
+      submitBtn.disabled = false;
+
+      // Patch the click handler's selections via a re-click simulation
+      tasteStars.querySelectorAll('.star').forEach(s => {
+        if (parseInt(s.dataset.val) === r.taste) s.click();
+      });
+      simpStars.querySelectorAll('.star').forEach(s => {
+        if (parseInt(s.dataset.val) === r.simplicity) s.click();
+      });
+    });
+  }
+
+  // --- Load averages ---
+  async function loadAverages(cocktailName) {
+    const { data } = await sb.from('ratings')
+      .select('taste, simplicity')
+      .eq('cocktail_name', cocktailName);
+
+    const avgEl = document.querySelector(`[data-cocktail-avg="${cocktailName}"]`);
+    if (!avgEl || !data || data.length === 0) {
+      if (avgEl) avgEl.innerHTML = '';
+      return;
+    }
+
+    const count = data.length;
+    const avgTaste = (data.reduce((sum, r) => sum + r.taste, 0) / count).toFixed(1);
+    const avgSimp = (data.reduce((sum, r) => sum + r.simplicity, 0) / count).toFixed(1);
+
+    avgEl.innerHTML = `
+      <div class="avg-item">Smag: <span class="avg-value">${avgTaste}</span></div>
+      <div class="avg-item">Simpelhed: <span class="avg-value">${avgSimp}</span></div>
+      <div class="avg-count">(${count} bedømmelse${count === 1 ? '' : 'r'})</div>
+    `;
+  }
+
+  async function loadAllAverages() {
+    document.querySelectorAll('.rating-section').forEach(section => {
+      loadAverages(section.dataset.cocktail);
+    });
+  }
+
+  // Load averages on page load (even before login, so people see scores)
+  loadAllAverages();
+
   // --- Expand/collapse ---
   document.querySelectorAll('.expand-toggle').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -833,9 +1299,8 @@
       amounts.forEach(el => {
         const base = parseFloat(el.dataset.base);
         const unit = el.dataset.unit;
-        if (base === 0) return; // non-numeric amounts like "pynt"
+        if (base === 0) return;
         const val = base * count;
-        // Format: use comma for decimal separator (Danish style)
         const formatted = val % 1 === 0 ? val.toString() : val.toFixed(1).replace('.', ',');
         el.textContent = formatted + ' ' + unit;
       });
@@ -857,7 +1322,6 @@
   const cards = document.querySelectorAll('.card');
   const noResults = document.getElementById('noResults');
 
-  // Map filter button values to matching tag substrings
   const filterMap = {
     'all': null,
     'tropisk': 'tropisk',
@@ -891,11 +1355,9 @@
     });
   });
 
-  // Also allow clicking badges to filter
   document.querySelectorAll('.badge[data-tag]').forEach(badge => {
     badge.addEventListener('click', () => {
       const tag = badge.dataset.tag;
-      // Find matching filter button, or fall back to 'all'
       let matched = null;
       filterBtns.forEach(btn => {
         if (filterMap[btn.dataset.filter] === tag) matched = btn;
